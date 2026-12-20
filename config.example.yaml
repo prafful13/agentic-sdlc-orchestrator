@@ -1,0 +1,88 @@
+# Copy this file to config.yaml and customize for your repositories.
+# Never commit config.yaml with private repository paths or internal endpoints.
+
+orchestrator:
+  service_name: agentic-sdlc-orchestrator
+  github_owner: your-github-org-or-user
+  git_author_name: sdlc-agent-bot
+  git_author_email: sdlc-bot@example.com
+  branch_prefix: agent
+  max_retries: 3
+  stuck_task_timeout_minutes: 60
+  dashboard_url: http://localhost:8080
+
+repos:
+  - name: example-service
+    mount: /workspace/repos/example-service
+    high_risk: false
+    default_branch: main
+  - name: example-payments-api
+    mount: /workspace/repos/example-payments-api
+    high_risk: true
+    default_branch: main
+    critical_paths:
+      - src/billing/
+      - src/orders/
+
+agents:
+  dev:
+    model: claude-sonnet-4-6
+    poll_interval_seconds: 120
+    task_classes: [bug_fix, feature]
+    autonomous: [bug_fix]
+    validated: [feature]
+    budget_usd_per_day: 10.00
+    budget_fallback_threshold: 0.80
+    budget_model_fallback: claude-haiku-4-5-20251001
+    max_concurrent_tasks: 2
+    min_budget_pct_remaining: 0.15
+  qa:
+    model: claude-sonnet-4-6
+    poll_interval_seconds: 300
+    task_classes: [test, regression]
+    autonomous: [test, regression]
+    validated: []
+    budget_usd_per_day: 2.00
+    budget_fallback_threshold: 0.80
+    budget_model_fallback: claude-haiku-4-5-20251001
+    max_concurrent_tasks: 2
+    min_budget_pct_remaining: 0.15
+  security:
+    model: claude-opus-4-8
+    poll_interval_seconds: 3600
+    task_classes: [security]
+    autonomous: [security]
+    validated: []
+    budget_usd_per_day: 5.00
+    budget_fallback_threshold: 0.80
+    budget_model_fallback: claude-sonnet-4-6
+    max_concurrent_tasks: 1
+    min_budget_pct_remaining: 0.15
+
+github:
+  labels:
+    owned: agent-ready
+    priority_p0: priority-p0
+    priority_p1: priority-p1
+    priority_p2: priority-p2
+    feature: enhancement
+    bug: bug
+    security: security
+  pr:
+    auto_merge: true
+    require_passing_checks: true
+    never_force_push: true
+    dual_review_on_high_risk: true
+
+notifications:
+  enabled: false
+  ntfy_url: http://localhost:8085
+  ntfy_topic: sdlc-orchestrator-alerts
+
+database:
+  url_env: DATABASE_URL
+  default_url: sqlite:///sdlc_orchestrator.db
+
+audit:
+  webhook_url: ""
+  hash_chain_enabled: true

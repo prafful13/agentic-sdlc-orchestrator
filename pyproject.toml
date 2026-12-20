@@ -1,0 +1,47 @@
+[project]
+name = "agentic-sdlc-orchestrator"
+version = "0.1.0"
+description = "Guardrailed multi-agent AI-SDLC orchestrator for autonomous bug fixes, human-in-the-loop feature delivery, and tamper-evident audit trails."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.13"
+dependencies = [
+    "anthropic>=0.40.0",
+    "httpx>=0.27.2",
+    "pydantic>=2.9.2",
+    "pyyaml>=6.0.2",
+    "sqlalchemy>=2.0.35",
+]
+
+[project.scripts]
+sdlc-orchestrator = "agentic_sdlc.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.3",
+    "pytest-asyncio>=0.24.0",
+    "ruff>=0.8.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/agentic_sdlc"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/agentic_sdlc/dev_agent.py" = ["E501"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+pythonpath = ["."]
+testpaths = ["tests"]
